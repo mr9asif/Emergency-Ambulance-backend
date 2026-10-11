@@ -3,6 +3,7 @@ import { AppError } from "../../error/AppError.js";
 import {
   NotificationType,
   Prisma,
+  TripStatus,
   UserRole,
 } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
@@ -1094,6 +1095,175 @@ const getAllTrips = async () => {
   });
 };
 
+const getMyActiveTrip = async (userId: string) => {
+  const trip = await prisma.trip.findFirst({
+    where: {
+      status: TripStatus.IN_PROGRESS,
+      emergencyRequest: {
+        customerId: userId,
+      },
+    },
+
+    include: {
+      emergencyRequest: {
+        include: {
+          patient: true,
+
+          hospital: true,
+
+          customer: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+            },
+          },
+        },
+      },
+
+      ambulance: true,
+
+      driver: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+            },
+          },
+        },
+      },
+
+      dispatchAssignment: true,
+
+      payment: true,
+    },
+
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  return trip;
+};
+
+const getMyTripHistory = async (userId: string) => {
+  const trips = await prisma.trip.findMany({
+    where: {
+      emergencyRequest: {
+        customerId: userId,
+      },
+
+      status: {
+        in: [TripStatus.COMPLETED, TripStatus.CANCELLED],
+      },
+    },
+
+    include: {
+      emergencyRequest: {
+        include: {
+          patient: true,
+
+          hospital: true,
+
+          customer: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+            },
+          },
+        },
+      },
+
+      ambulance: true,
+
+      driver: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+            },
+          },
+        },
+      },
+
+      dispatchAssignment: true,
+
+      payment: true,
+    },
+
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  return trips;
+};
+
+const getMyActiveTripForDriver = async (userId: string) => {
+  const trip = await prisma.trip.findFirst({
+    where: {
+      status: TripStatus.IN_PROGRESS,
+
+      driver: {
+        userId: userId,
+      },
+    },
+
+    include: {
+      emergencyRequest: {
+        include: {
+          patient: true,
+
+          hospital: true,
+
+          customer: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+            },
+          },
+        },
+      },
+
+      ambulance: true,
+
+      driver: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              email: true,
+            },
+          },
+        },
+      },
+
+      dispatchAssignment: true,
+
+      payment: true,
+    },
+
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  return trip;
+};
+
 export const tripService = {
   generateTripNumber,
   startTrip,
@@ -1104,4 +1274,8 @@ export const tripService = {
   getMyTrips,
   getTripById,
   getAllTrips,
+
+  getMyActiveTrip,
+  getMyTripHistory,
+  getMyActiveTripForDriver,
 };

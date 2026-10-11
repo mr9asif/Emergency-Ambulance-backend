@@ -43,6 +43,24 @@ router.get(
 );
 
 router.get(
+  "/my-trips/active",
+  auth(UserRole.CUSTOMER),
+  tripController.getMyActiveTrip,
+);
+
+router.get(
+  "/driver/my-trips/active",
+  auth(UserRole.OPERATOR),
+  tripController.getMyActiveTripForDriver,
+);
+
+router.get(
+  "/my-trips/history",
+  auth(UserRole.CUSTOMER),
+  tripController.getMyTripHistory,
+);
+
+router.get(
   "/:tripId",
   auth(UserRole.CUSTOMER, UserRole.OPERATOR),
   tripController.getTripById,
@@ -53,4 +71,5 @@ router.get(
   auth(UserRole.OPERATOR, UserRole.ADMIN),
   tripController.getAllTrips,
 );
+
 export const tripRoute = router;

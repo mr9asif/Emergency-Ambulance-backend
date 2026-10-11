@@ -137,6 +137,51 @@ const getAllTrips = catchAsync(async (req: Request, res: Response) => {
   });
 });
 
+const getMyActiveTrip = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.userId;
+
+  const result = await tripService.getMyActiveTrip(userId as string);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: result
+      ? "Active trip retrieved successfully"
+      : "No active trip found",
+    data: result,
+  });
+});
+
+const getMyTripHistory = catchAsync(async (req: Request, res: Response) => {
+  const userId = req.user?.userId;
+
+  const result = await tripService.getMyTripHistory(userId as string);
+
+  sendResponse(res, {
+    statusCode: httpStatus.OK,
+    success: true,
+    message: "Trip history retrieved successfully",
+    data: result,
+  });
+});
+
+const getMyActiveTripForDriver = catchAsync(
+  async (req: Request, res: Response) => {
+    const userId = req.user?.userId;
+
+    const result = await tripService.getMyActiveTripForDriver(userId as string);
+
+    sendResponse(res, {
+      statusCode: httpStatus.OK,
+      success: true,
+      message: result
+        ? "Active trip retrieved successfully"
+        : "No active trip found",
+      data: result,
+    });
+  },
+);
+
 export const tripController = {
   startTrip,
   arriveAtPickup,
@@ -147,4 +192,9 @@ export const tripController = {
   getMyTrips,
   getTripById,
   getAllTrips,
+
+  getMyActiveTrip,
+  getMyTripHistory,
+
+  getMyActiveTripForDriver,
 };
