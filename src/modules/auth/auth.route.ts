@@ -60,6 +60,26 @@ router.patch(
   auth(UserRole.ADMIN, UserRole.OPERATOR, UserRole.CUSTOMER),
   authController.updateName,
 );
+
+
+router.get("/", (req, res) => {
+  const token = req.query.token;
+
+  if (!token || typeof token !== "string") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid or missing token",
+    });
+  }
+
+  const frontendUrl = process.env.FRONTEND_URL;
+
+  return res.redirect(
+    `${frontendUrl}/auth?token=${encodeURIComponent(token)}`
+  );
+});
+
+
 router.post(
   "/set-password",
   validateRequest(authValidation.setOperatorPasswordSchema),

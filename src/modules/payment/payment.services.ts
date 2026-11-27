@@ -213,7 +213,22 @@ const createPayment = async (
     });
 
     // Debug: see the actual SSLCOMMERZ response
-    console.log("SSLCOMMERZ RESPONSE:", sslcommerzResponse);
+    console.log("========== SSLCOMMERZ RESPONSE ==========");
+
+    console.dir(sslcommerzResponse, {
+      depth: null,
+      colors: true,
+    });
+
+    console.log("Response fields:", {
+      status: sslcommerzResponse?.status,
+      statusType: typeof sslcommerzResponse?.status,
+      sessionkeyExists: Boolean(sslcommerzResponse?.sessionkey),
+      gatewayPageURLExists: Boolean(sslcommerzResponse?.GatewayPageURL),
+      failedreason: sslcommerzResponse?.failedreason,
+    });
+
+    console.log("========================================");
 
     // 10. Check SSLCOMMERZ response
     if (
