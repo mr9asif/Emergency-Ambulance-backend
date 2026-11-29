@@ -257,6 +257,3 @@ export const authController = {
   logout,
   updateName,
 };
-
-// askdflsdkflsdffsdfksdl
-// sdfksdlfsd
